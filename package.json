@@ -1,0 +1,26 @@
+{
+  "name": "saucedemo",
+  "version": "1.0.0",
+  "description": "Automation framework for the SauceDemo application",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GlitchHunter03/saucedemo.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/GlitchHunter03/saucedemo/issues"
+  },
+  "homepage": "https://github.com/GlitchHunter03/saucedemo#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^25.9.2"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
+}

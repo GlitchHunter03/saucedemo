@@ -68,19 +68,45 @@ npx playwright show-report playwright-report
 
 ## Folder Structure
 
-Top-level layout:
+Repository tree (top-level):
 
-- `config/`: Environment files and `env.ts` loader
-- `data/`: Test data fixtures and payloads used by tests
-- `fixtures/`: Playwright fixtures or test fixture helpers
-- `pages/`: Page object models for UI tests
-- `tests/`: All test specs, subdivided into `api/` and `ui/`
-- `utils/`: Helper utilities and shared functions
-- `playwright.config.ts`: Playwright configuration file
-- `playwright-report/`: Generated HTML report (open `index.html`)
-- `test-results/`: Raw test result artifacts and traces
+```text
+saucedemo/
+├─ config/                # env files and loader (env.ts)
+│  ├─ qa.env
+│  ├─ uat.env
+│  ├─ prod.env
+│  └─ env.ts
+├─ data/                  # test data (JSON/CSV) used by UI tests
+│  └─ products.json
+├─ fixtures/              # Playwright fixture definitions
+│  └─ uiFixtures.ts
+├─ pages/                 # Page Object Models (POM) for UI tests
+│  ├─ LoginPage.ts
+│  └─ InventoryPage.ts
+├─ tests/                 # Test specs
+│  ├─ api/
+│  │  └─ users-api.spec.ts
+│  └─ ui/
+│     ├─ inventory.spec.ts
+│     └─ login.spec.ts
+├─ utils/                 # Shared helpers/utilities
+├─ playwright.config.ts   # Playwright config and project definitions
+├─ playwright-report/     # HTML report output (open index.html)
+└─ test-results/          # Raw artifacts (screenshots, traces, videos)
+```
 
-Example test file: [tests/api/users-api.spec.ts](tests/api/users-api.spec.ts)
+Short descriptions:
+
+- **config/**: environment-specific values and a small loader at [config/env.ts](config/env.ts). Set `NODE_ENV` to pick an environment.
+- **data/**: keep data files used by tests (e.g., [data/products.json](data/products.json)). Use JSON for structured data or CSV for simple tables.
+- **fixtures/**: Playwright fixture files — see [fixtures/uiFixtures.ts](fixtures/uiFixtures.ts) which exposes `testData` to UI specs.
+- **pages/**: Page object models encapsulating page interactions and UI locators.
+- **tests/**: all test specs. Organized by `api` and `ui` subfolders. Example API test: [tests/api/users-api.spec.ts](tests/api/users-api.spec.ts). Example UI test: [tests/ui/inventory.spec.ts](tests/ui/inventory.spec.ts).
+- **utils/**: helper functions, custom assertions, or shared utilities.
+- **playwright.config.ts**: runner config, projects (`ui`, `api`), reporting, and runner options.
+- **playwright-report/** and **test-results/**: output folders created by test runs — do not commit runtime artifacts.
+
 
 ## Reporting Details
 
@@ -88,15 +114,51 @@ Example test file: [tests/api/users-api.spec.ts](tests/api/users-api.spec.ts)
 - Test artifacts (traces, screenshots, videos) and raw results are stored in `test-results/` per-run subfolders.
 - To produce a CI-friendly JUnit report, configure the reporter in [playwright.config.ts](playwright.config.ts).
 
-## Assumptions & Limitations
-
-- Tests expect the target test environment to be reachable via URLs in the `config/*.env` files.
-- Secrets (production credentials) must not be committed — use secure vaults or CI environment variables for sensitive values.
-- The `env.ts` loader is a lightweight parser; for advanced use prefer `dotenv` if desired.
-- This README assumes Playwright is used as the test runner; if you use a different runner, adjust commands accordingly.
-
 ## Next Steps / Tips
 
 - Add CI pipeline steps to install dependencies, set `NODE_ENV`, run tests, and collect `playwright-report` as an artifact.
 - Consider adding a `scripts` entry in `package.json` for common runs (e.g., `npm run test:qa`).
+
+## Recent Changes (data-driven tests, fixtures, logging, scripts)
+
+- Data-driven UI tests: UI tests can now read test data from [data/products.json](data/products.json) or a CSV `data/products.csv`. The sample file contains `credentials` and a `products` array used by UI specs.
+- Playwright fixtures: a custom fixture is available at [fixtures/uiFixtures.ts](fixtures/uiFixtures.ts) which exposes a `testData` fixture to tests. To use it import `test` from the fixture in UI specs:
+
+	```ts
+	import { test, expect } from '../../fixtures/uiFixtures';
+	// then use `testData` in test signatures: test.beforeEach(async ({ page, testData }) => { ... })
+	```
+
+- Logging: page objects and UI tests include concise `console.log` statements to print progress after each key step. Passwords are not logged (shown as `[HIDDEN]`). Look at `pages/LoginPage.ts` and `pages/InventoryPage.ts` for examples.
+
+- NPM scripts: convenient scripts were added to `package.json`:
+
+	- `npm test` — run Playwright tests
+	- `npm run test:qa` — run UI tests with `NODE_ENV=qa`
+	- `npm run test:uat` — run UI tests with `NODE_ENV=uat`
+	- `npm run test:prod` — run UI tests with `NODE_ENV=production`
+	- `npm run test:ui` — run UI tests only
+	- `npm run test:api` — run API tests only
+	- `npm run show-report` — open the HTML report
+
+	Install dev deps (includes `cross-env` for cross-platform env setting) before running scripts:
+
+	```bash
+	npm ci
+	```
+
+## How the data flow works (quick)
+
+- Fixture loads `data/products.json` (preferred) or `data/products.csv` (fallback) and exposes:
+	- `testData.credentials.username` and `.password` for login
+	- `testData.products[]` array for product selection and assertions
+- Tests import the fixture `test` and accept `testData` in their fixture arguments. This avoids hard-coded credentials or product names in specs.
+
+## Where to look in the repo
+
+- Fixture: [fixtures/uiFixtures.ts](fixtures/uiFixtures.ts)
+- Sample data: [data/products.json](data/products.json)
+- Example UI spec using the fixture: [tests/ui/inventory.spec.ts](tests/ui/inventory.spec.ts)
+- Page objects logging steps: [pages/LoginPage.ts](pages/LoginPage.ts), [pages/InventoryPage.ts](pages/InventoryPage.ts)
+
 

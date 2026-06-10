@@ -3,7 +3,15 @@
   "version": "1.0.0",
   "description": "Automation framework for the SauceDemo application",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "npx playwright test",
+    "test qa": "cross-env NODE_ENV=qa npx playwright test",
+    "test uat": "cross-env NODE_ENV=uat npx playwright test",
+    "test prod": "cross-env NODE_ENV=production npx playwright test",
+    "test ui": "npx playwright test tests/ui",
+    "test api": "npx playwright test tests/api",
+    "show-report": "npx playwright show-report playwright-report"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/GlitchHunter03/saucedemo.git"
@@ -18,6 +26,7 @@
   "homepage": "https://github.com/GlitchHunter03/saucedemo#readme",
   "devDependencies": {
     "@playwright/test": "^1.60.0",
+    "cross-env": "^7.0.3",
     "@types/node": "^25.9.2"
   },
   "dependencies": {

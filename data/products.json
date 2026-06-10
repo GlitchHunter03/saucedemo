@@ -1,0 +1,23 @@
+{
+  "credentials": {
+    "username": "standard_user",
+    "password": "secret_sauce"
+  },
+  "products": [
+    {
+      "name": "Sauce Labs Backpack",
+      "description": "carry.allTheThings() with the sleek, streamlined Sly Pack that melds comfort with style.",
+      "price": "$29.99"
+    },
+    {
+      "name": "Sauce Labs Bike Light",
+      "description": "A red light isn't the only thing this light will make you notice.",
+      "price": "$9.99"
+    },
+    {
+      "name": "Sauce Labs Bolt T-Shirt",
+      "description": "Get your testing swag on with this classic bolt t-shirt.",
+      "price": "$15.99"
+    }
+  ]
+}
